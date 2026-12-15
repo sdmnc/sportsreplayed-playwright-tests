@@ -56,3 +56,29 @@ test.describe('Login with valid user', () => {
     await expect(page.getByTestId('nav-user-profile')).toBeVisible();
   });
 });
+
+test.describe('open sign up page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/register');
+  });
+
+  test('check new successful registration', async ({ page }) => {
+    const ms = Date.now();
+    const testusername = `TestUsername${ms}`;
+    const testuseremail = `serghei.dominic+${ms}@gmail.com`;
+    if (!process.env.PASSWORD) {
+      throw new Error('PASSWORD is not defined in .env');
+    }
+
+    await expect(
+      page.getByRole('heading', { name: 'Create Account' }),
+    ).toBeVisible();
+    await page.getByLabel('username').fill(testusername);
+    await page.getByLabel('email').fill(testuseremail);
+    await page.getByLabel('password').fill(process.env.PASSWORD);
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(page.getByTestId('nav-user-profile')).toBeVisible();
+    await expect(page.getByTestId('nav-user-profile')).toHaveText(testusername);
+    await expect(page).toHaveURL(`/user/${testusername}`);
+  });
+});
