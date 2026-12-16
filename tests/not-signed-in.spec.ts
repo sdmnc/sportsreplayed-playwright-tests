@@ -57,28 +57,45 @@ test.describe('Login with valid user', () => {
   });
 });
 
-test.describe('open sign up page', () => {
+test.describe('Registration Page', () => {
+  const password = process.env.PASSWORD;
+  const emailPrefix = process.env.EMAIL_PREFIX;
+  const emailDomain = process.env.EMAIL_DOMAIN;
+
+  if (!password || !emailPrefix || !emailDomain) {
+    throw new Error(
+      'PASSWORD or EMAIL_PREFIX or EMAIL_DOMAIN is not defined in .env',
+    );
+  }
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/register');
+    await expect(
+      page.getByRole('heading', { name: 'Create Account' }),
+    ).toBeVisible();
   });
 
   test('check new successful registration', async ({ page }) => {
     const ms = Date.now();
-    const testusername = `TestUsername${ms}`;
-    const testuseremail = `serghei.dominic+${ms}@gmail.com`;
-    if (!process.env.PASSWORD) {
-      throw new Error('PASSWORD is not defined in .env');
-    }
+    const testusername = `testusername${ms}`;
+    const testuseremail = `${emailPrefix}+${ms}@${emailDomain}`;
 
-    await expect(
-      page.getByRole('heading', { name: 'Create Account' }),
-    ).toBeVisible();
     await page.getByLabel('username').fill(testusername);
     await page.getByLabel('email').fill(testuseremail);
-    await page.getByLabel('password').fill(process.env.PASSWORD);
+    await page.getByLabel('password').fill(password);
     await page.getByRole('button', { name: 'Create Account' }).click();
     await expect(page.getByTestId('nav-user-profile')).toBeVisible();
     await expect(page.getByTestId('nav-user-profile')).toHaveText(testusername);
     await expect(page).toHaveURL(`/user/${testusername}`);
+  });
+
+  test('check wrong email on registration', async ({ page }) => {
+    const invalidEmail = page.locator('input[id="email"]:invalid');
+    await page.getByLabel('username').fill('testUsernameForWrongEmail');
+    await page.getByLabel('email').fill(emailPrefix);
+    await page.getByLabel('password').fill(password);
+    await page.getByRole('button', { name: 'Create Account' }).click();
+    await expect(invalidEmail).toBeVisible();
+    await expect(page).toHaveURL('/register');
   });
 });

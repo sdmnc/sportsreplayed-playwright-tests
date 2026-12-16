@@ -22,6 +22,9 @@ jobs:
           LOGIN: ${{ secrets.LOGIN }}
           PASSWORD: ${{ secrets.PASSWORD }}
           WRONGPASSWORD: ${{ secrets.WRONGPASSWORD }}
+          EMAIL_PREFIX: ${{ secrets.EMAIL_PREFIX }}
+          EMAIL_DOMAIN: ${{ secrets.EMAIL_DOMAIN }}
+
         run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
